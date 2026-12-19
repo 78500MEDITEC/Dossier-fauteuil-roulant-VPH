@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dossier fauteuil roulant VPH</title>
+<meta name="claude:search" content="Outil de préparation des dossiers de prise en charge des fauteuils roulants (VPH) selon la nomenclature du 1er décembre 2025. On choisit la catégorie et la modalité, l'outil liste les pièces exigées et le prescripteur habilité, puis guide le recueil des réponses avec une aide et des phrases types pour chaque question, pour la fiche d'évaluation des besoins, la fiche de préconisation et le certificat d'essai, avec une check-list avant envoi à la CPAM et la création des formulaires officiels pré-remplis en Word. Export et import d'un fichier par patient, synthèse imprimable.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600}}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--mut:light-dark(#4a5a70,#a9b6c8);--sky:light-dark(#4fb3e8,#1f5f86);--sky2:light-dark(#e7f4fc,#12273c);--acc:#ff7a1a;--line:light-dark(#d6dfe9,#2a3d55);--card:light-dark(#f6f9fc,#102035);--ok:light-dark(#11795a,#5fd4a6);--warn:light-dark(#b34700,#ffad6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0 0 .4em}
+.w{max-width:1240px;margin:0 auto;padding:0 18px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
+button.p{background:var(--ink);color:var(--bg)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--sky);color:#10223a;padding:22px 0 26px}
+:root[data-theme=dark] header,header{color:light-dark(#10223a,#e8eef6)}
+header h1{font-size:clamp(28px,4.4vw,46px);margin-bottom:8px}
+header p{max-width:70ch;margin:0 0 16px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;align-items:end}
+.pick label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.pick select,.pick input{width:100%;min-height:48px;border-radius:10px;border:1.5px solid #10223a;padding:0 12px;background:light-dark(#fff,#0b1726)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.bar button{border-color:currentColor}
+.bar .p{background:#10223a;color:#fff;border-color:#10223a}
+.note{font-size:14px;color:var(--mut)}
+</style>
+<header>
+<div class="w">
+<h1>Dossier fauteuil roulant : les bonnes pièces, du premier coup</h1>
+<p>Choisissez la catégorie et la modalité : l'outil affiche les pièces exigées par l'Assurance maladie, le prescripteur habilité, puis seulement les questions utiles pour préparer la fiche d'évaluation, la fiche de préconisation et le certificat d'essai.</p>
+<div class="pick">
+<div><label for="cat">Catégorie de VPH</label><select id="cat"></select></div>
+<div><label for="mod">Modalité</label><select id="mod"></select></div>
+<div><label for="nomPat">Patient (nom prénom)</label><input id="nomPat" autocomplete="off" placeholder="ex. DUPONT Marie"></div>
+</div>
+<div class="bar">
+<button class="p" id="bExport">Enregistrer le fichier patient</button>
+<button id="bImport">Ouvrir un fichier patient</button>
+<button id="bSynth">Synthèse imprimable</button>
+<button id="bReset">Nouveau dossier</button>
+<input type="file" id="fImport" accept=".json,application/json" hidden>
+</div>
+<p class="note" id="msg" role="status" style="color:inherit;margin:10px 0 0"></p>
+</div>
+</header>
+
+<style>
+#req{padding:26px 0;border-bottom:1px solid var(--line)}
+.rq{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.rq{grid-template-columns:minmax(0,1fr)}}
+.docs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.docs li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:10px;background:var(--card);border-inline-start:5px solid var(--line)}
+.docs li.y{border-color:var(--sky)}.docs li.n{opacity:.62}
+.docs b{display:block}.docs span{font-size:14px;color:var(--mut)}
+.tag{flex:none;font-size:13px;font-weight:700;padding:2px 9px;border-radius:20px;background:var(--sky2)}
+.y .tag{background:var(--sky);color:#10223a}
+.side{background:var(--card);border-radius:12px;padding:16px 18px}
+.side h3{font-size:19px}.side p{margin:.3em 0 .9em}
+.alert{background:light-dark(#fff1e6,#3a2010);border-inline-start:5px solid var(--acc);padding:12px 14px;border-radius:10px;margin-top:12px;font-size:15px}
+</style>
+<section id="req"><div class="w">
+<h2 id="reqT" style="font-size:clamp(22px,3vw,30px)">Pièces exigées</h2>
+<div class="rq">
+<ul class="docs" id="docs"></ul>
+<div>
+<div class="side" id="side"></div>
+<div class="alert" id="alert"></div>
+</div>
+</div>
+<details style="margin-top:18px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Tableau récapitulatif : toutes les catégories</summary>
+<div class="scroll"><table class="t stack" style="font-size:14.5px"><thead><tr><th>Catégorie</th><th>Modalités</th><th>Prescripteur</th><th>Fiches éval. + préco.</th><th>Certificat d'essai</th><th>DAP</th></tr></thead><tbody id="recap"></tbody></table></div>
+<p class="note">Renouvellement à l'identique, toutes catégories : prescription simple (tout médecin ou ergothérapeute), ni fiches ni essai ; DAP maintenue là où elle est requise.</p>
+</details>
+</div></section>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .w{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.tabs a{flex:none;text-decoration:none;color:var(--ink);padding:10px 14px;border-radius:20px;font-weight:600;font-size:15px;background:var(--card)}
+nav.tabs a .c{font-weight:500;color:var(--mut);margin-inline-start:6px;font-size:13px}
+@media(max-width:900px){nav.tabs{position:static}}
+</style>
+<nav class="tabs" aria-label="Sections"><div class="w" id="tabs"></div></nav>
+
+<style>
+main{padding:10px 0 40px}
+.sec{padding:22px 0;border-bottom:1px solid var(--line)}
+.sec>h2{font-size:clamp(21px,2.6vw,27px)}
+.sec>.lead{color:var(--mut);margin:0 0 14px;max-width:80ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 22px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f.wide{grid-column:1/-1}
+.f>.l{font-weight:600;font-size:15px}
+.f>.h{font-size:13.5px;color:var(--mut)}
+.f input[type=text],.f input[type=date],.f input[type=number],.f textarea,.f select{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.f textarea{min-height:88px;resize:vertical}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-size:15px}
+.opts input{width:18px;height:18px;accent-color:var(--acc)}
+.opts label:has(input:checked){border-color:var(--sky);background:var(--sky2)}
+.who{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:12px;background:light-dark(#fff1e6,#3a2010);color:var(--warn);margin-inline-start:6px;vertical-align:middle}
+table.t{border-collapse:collapse;width:100%}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px;text-align:start;vertical-align:top}
+table.t input{width:100%;min-height:40px;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg)}
+.chk li{list-style:none}
+.chk{margin:0;padding:0;display:grid;gap:6px}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--card);border-radius:10px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--ok)}
+.prog{height:10px;border-radius:10px;background:var(--card);overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--ok);width:0}
+/* aide */
+.f.ha{position:relative}
+.qi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--sky);color:#10223a;font-size:12px;font-weight:700;margin-inline-start:8px;vertical-align:1px}
+.aide{display:none;background:light-dark(#fffdf8,#1b2a3d);border:1.5px solid var(--acc);border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.45}
+.aide p{margin:2px 0 8px}.aide b{font-size:13.5px}
+.sgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.sg{min-height:36px;padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font-weight:500;font-size:14px;text-align:start;line-height:1.3}
+button.sg{cursor:pointer}button.sg:hover{border-color:var(--acc)}
+.f:focus-within>.aide{display:block}
+@media(hover:hover){.f.ha:hover:not(:focus-within)>.aide{display:block;position:absolute;inset-inline:0;top:100%;z-index:20;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,.18)}}
+footer{background:var(--sky2);padding:24px 0 40px;font-size:15px}
+footer a{color:inherit}
+footer ul{padding-inline-start:20px}
+</style>
+<main><div class="w" id="form"></div></main>
+
+<footer><div class="w">
+<h3 style="font-size:20px">Formulaires officiels et textes</h3>
+<ul>
+<li><a href="https://handicap.gouv.fr/sites/handicap/files/2026-01/Fiche-evaluation-des-besoins-VPH-2026.docx">Fiche d'évaluation des besoins (version 2026, .docx)</a></li>
+<li><a href="https://handicap.gouv.fr/sites/handicap/files/2026-08/Fiche-de-preconisation-VPH.docx">Fiche de préconisation (version août 2026, .docx)</a></li>
+<li><a href="https://handicap.gouv.fr/sites/handicap/files/2026-04/Certificat-d-essai-en-conditions-reelles-fauteuils-roulants.docx">Certificat de validation d'essai (avril 2026, .docx)</a></li>
+<li><a href="https://handicap.gouv.fr/sites/handicap/files/2026-06/Certificat-essai-en-conditions-r%C3%A9elles-VPH.docx">Certificat d'essai en conditions réelles, 7 jours (juin 2026, .docx)</a></li>
+<li><a href="https://handicap.gouv.fr/faq-reforme-de-la-prise-en-charge-integrale-des-fauteuils-roulants">FAQ du ministère sur la réforme</a> · <a href="https://www.ameli.fr/pharmacien/exercice-professionnel/delivrance-produits-sante/regles-delivrance-prise-charge/prise-en-charge-des-fauteuils-roulants-ou-vehicules-pour-personnes-en-situation-de-handicap-vph">Page ameli distributeurs (DAP, pièces)</a> · <a href="https://demarche.numerique.gouv.fr/commencer/declaration-binomes-vph">Déclaration des binômes prescripteurs</a></li>
+</ul>
+<p class="note">Outil de préparation interne MEDITEC. Il ne remplace pas les formulaires officiels : les fiches et le certificat sont rédigés, datés et signés par le prescripteur ou l'équipe pluridisciplinaire, qui ne doivent être ni salariés ni consultants d'un distributeur. Aucune donnée n'est conservée par la page : enregistrez le fichier patient avant de fermer. Règles vérifiées en décembre 2026 sur handicap.gouv.fr et ameli.fr ; à recontrôler si la CPAM vous oppose un autre motif.</p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="modeles.js"></script>
+<script>
+{
+/* ---------- Référentiel par catégorie ---------- */
+const P_ALL='Tout médecin ou ergothérapeute (IPA possible en location courte durée)';
+const P_COMP='Prescripteur compétent : médecin MPR, médecin titulaire d\'un DU d\'appareillage ou formé à la compensation du handicap, ou ergothérapeute';
+const P_EQ='Équipe pluridisciplinaire (binôme) : médecin MPR ou titulaire d\'un DU d\'appareillage + ergothérapeute ou masseur-kinésithérapeute ayant une pratique des VPH';
+const ELEC=['FRE','FREP','FREV','SCO'],VERT=['FRMV','FREV'],MAN=['FRM','FRMC','FRMA','FRMS','FRMP','FRMV'];
+const CATS={
+FMP:{l:'FMP — non modulaire, manuel ou à pousser',m:['LCD','ACHAT','RENOUV'],p:P_ALL,f:0,dap:'Uniquement si location courte durée au-delà de 6 mois'},
+FMPR:{l:'FMPR — non modulaire à assise rigide',m:['LCD','LLD','ACHAT','RENOUV'],p:P_ALL,f:0,dap:'Si location courte durée au-delà de 6 mois ; location longue durée : oui'},
+FRM:{l:'FRM — modulaire manuel ou à pousser (standard)',m:['LCD','ACHAT','OPTION','RENOUV'],p:P_ALL,f:1,sig:'prescripteur',dap:'Si location courte durée au-delà de 6 mois ; à l\'achat, confirmer auprès de votre CPAM'},
+FRMC:{l:'FRMC — modulaire manuel configurable',m:['ACHAT','RENOUV'],p:P_COMP,f:1,sig:'prescripteur compétent',dap:'Oui'},
+FRMA:{l:'FRMA — modulaire manuel actif',m:['ACHAT','RENOUV'],p:P_COMP,f:1,sig:'prescripteur compétent',dap:'Oui'},
+FRMP:{l:'FRMP — modulaire manuel multi-position',m:['ACHAT','LLD','RENOUV'],p:P_COMP,f:1,sig:'prescripteur compétent',dap:'Oui'},
+FRMS:{l:'FRMS — modulaire manuel sport',m:['ACHAT','RENOUV'],p:P_EQ,f:1,sig:'représentant de l\'équipe',dap:'Oui (supplément sur devis : délai de 2 mois)'},
+FRMV:{l:'FRMV — modulaire manuel de verticalisation',m:['ACHAT','LLD','RENOUV'],p:P_EQ,f:1,sig:'représentant de l\'équipe',dap:'Oui'},
+FRE:{l:'FRE — modulaire électrique (classes A, B, C)',m:['ACHAT','LCD','OPTION','RENOUV'],p:P_EQ,f:1,sig:'représentant de l\'équipe',dap:'Oui, à l\'achat comme en location courte durée'},
+FREP:{l:'FREP — électrique multi-position',m:['ACHAT','LLD','RENOUV'],p:P_EQ,f:1,sig:'représentant de l\'équipe',dap:'Oui'},
+FREV:{l:'FREV — électrique de verticalisation',m:['ACHAT','LLD','RENOUV'],p:P_EQ,f:1,sig:'représentant de l\'équipe',dap:'Oui'},
+SCO:{l:'SCO — scooter (classes A+, B, C)',m:['ACHAT','RENOUV'],p:P_EQ,f:1,sig:'représentant de l\'équipe',dap:'Oui'},
+CYC:{l:'CYC — cycle modulaire',m:['ACHAT','RENOUV'],p:P_EQ,f:1,sig:'représentant de l\'équipe',dap:'Non'},
+POU_MRE:{l:'POU_MRE — poussette modulaire (moins de 18 ans)',m:['LLD','RENOUV'],p:P_EQ,f:1,sig:'représentant de l\'équipe',dap:'Non'},
+POU_S:{l:'POU_S — poussette standard',m:['ACHAT'],p:'Prescription médicale',f:0,dap:'Non'},
+BASE:{l:'BASE — base roulante',m:['ACHAT'],p:'Prescription médicale',f:0,dap:'Non'}
+};
+const MODS={ACHAT:'Achat neuf',LCD:'Location courte durée (< 6 mois)',LLD:'Location longue durée',OPTION:'Option d\'achat après 6 mois de location',RENOUV:'Renouvellement à l\'identique'};
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={cat:'FRM',mod:'LCD',v:{}};
+
+/* ---------- Contexte ---------- */
+const ctx=()=>{const c=S.cat,m=S.mod,k=CATS[c],ren=m==='RENOUV';
+ return{c,m,k,ren,f:k.f&&!ren,elec:ELEC.includes(c),vert:VERT.includes(c),man:MAN.includes(c),
+ comp:!ren&&!['FMP','FMPR','POU_S','BASE'].includes(c)&&!(c==='FRM'&&m!=='ACHAT'&&m!=='OPTION'),
+ cert:!ren&&!['FMP','FMPR','POU_S','BASE'].includes(c),apt:ELEC.includes(c)&&!ren,
+ dapOn:/^Oui/.test(k.dap)||(m==='LLD')||(m==='LCD'&&/6 mois/.test(k.dap))};};
+
+function pieces(){const x=ctx(),r=[];
+ r.push({y:1,t:x.ren?'Prescription simple de renouvellement':'Prescription médicale (puis prescription définitive après essai)',d:x.ren?'Même modèle ou version ultérieure ; joindre l\'ancienne facture. '+x.k.p:x.k.p});
+ r.push({y:x.f,t:'Fiche d\'évaluation des besoins',d:x.f?'Signée par le '+x.k.sig+'. Accompagnée obligatoirement de la prise de mesures. À la facturation, la transmettre sans sa page 3 (éléments médicaux).':(x.ren?'Non requise pour un renouvellement à l\'identique':'Non requise pour cette catégorie')});
+ r.push({y:x.f,t:'Fiche de préconisation',d:x.f?'Rédigée à partir de la fiche d\'évaluation, signée par le '+x.k.sig+', transmise au distributeur avant les essais.':'Non requise'});
+ r.push({y:x.comp,t:'Essai comparatif',d:x.comp?'Au moins 4 modèles conformes présentés, au moins 2 essayés (magasin ou domicile).':'Optionnel'});
+ r.push({y:x.cert,t:x.apt?'Certificat de validation d\'essai + aptitude à la conduite':'Certificat de validation d\'essai',d:x.cert?'Essai en conditions réelles d\'au moins 7 jours après livraison (48 h minimum sur demande expresse et motivée du patient).'+(x.apt?' Pour les électriques et scooters, l\'aptitude à la conduite conditionne le remboursement.':''):'Non requis'});
+ r.push({y:1,t:'Devis ou bon de commande',d:'Les adjonctions et options du devis doivent correspondre exactement à la préconisation. Options hors nomenclature : devis justifié, délai de 2 mois.'});
+ r.push({y:x.dapOn,t:'Demande d\'accord préalable (DAP)',d:x.k.dap+'. Délai de réponse 15 jours (2 mois pour un devis) : le silence vaut accord.'});
+ r.push({y:!x.ren&&x.m!=='LCD',t:'Lettre d\'engagement à la réutilisation',d:'Signée par l\'assuré, conservée par l\'assuré et MEDITEC.'});
+ return r;}
+
+/* ---------- Questionnaire ---------- */
+const YN=['Oui','Non'];
+const SEC=[
+{id:'dos',t:'Dossier et prescripteur',lead:'À remplir par MEDITEC à l\'ouverture du dossier.',show:()=>1,F:[
+['dateOuv','Date d\'ouverture','date'],['salarie','Salarié MEDITEC','text'],
+['presNom','Prescripteur pressenti (nom)','text'],['presQual','Qualité du prescripteur','radio',['Médecin MPR','Médecin DU appareillage / formé','Médecin généraliste ou autre','Ergothérapeute','Masseur-kinésithérapeute (binôme)','IPA']],
+['presRpps','RPPS / ADELI, coordonnées','text'],['equipe','Second membre du binôme (si équipe)','text',null,x=>x.k.p===P_EQ],
+['indep','Le prescripteur et l\'équipe ne sont ni salariés ni consultants d\'un fabricant ou distributeur','radio',YN,x=>!x.ren,'Condition obligatoire : sinon le dossier est rejeté.'],
+['ancFact','Renouvellement : modèle et date de l\'ancienne facture','text',null,x=>x.ren]]},
+{id:'idt',t:'Identification',lead:'Repris en tête de toutes les fiches et du certificat.',show:()=>1,F:[
+['aNom','Assuré : nom (et nom d\'usage)','text'],['aPrenom','Assuré : prénom','text'],['aNir','N° d\'immatriculation','text'],['aNaiss','Date de naissance','date'],
+['aAdr','Adresse, code postal, ville','text',null,null,null,1],['aTel','Téléphone','text'],['aMail','E-mail','text'],
+['bDiff','Le bénéficiaire est-il différent de l\'assuré ?','radio',YN],
+['bNom','Bénéficiaire : nom prénom','text',null,(x,v)=>v.bDiff==='Oui'],['bNaiss','Bénéficiaire : date de naissance','date',null,(x,v)=>v.bDiff==='Oui']]},
+{id:'ev1',t:'Évaluation 1 — Facteurs personnels',lead:'Fiche d\'évaluation des besoins, critère 1.',show:x=>x.f,F:[
+['age','Âge','text','auto'],['lat','Latéralité','radio',['Droitier','Gaucher','Ambidextre']],['mainAv','Main dominante avant le handicap','radio',['Droite','Gauche']],
+['poids','Poids (kg)','number'],['taille','Taille (cm)','number'],
+['capPhy','Capacités physiques','checks',['Fait quelques pas au domicile','Fait quelques pas à l\'extérieur','Se propulse en fauteuil manuel au domicile','Se propulse en fauteuil manuel à l\'extérieur','Membres supérieurs fonctionnels (dextérité, coordination)','Équilibre assis sans aide technique','Transferts autonomes et sûrs'],null,null,1],
+['capPhyTxt','Précisions sur les capacités physiques (aide à la marche, fatigue, douleurs)','area',null,null,null,1],
+['capCog','Capacités cognitives permettant la conduite du VPH dans les situations requises','radio',YN],['capCogTxt','Précisions cognitives / perceptives (vision, attention)','area',null,null,null,1],
+['comorb','Comorbidité(s)','area',null,null,null,1]]},
+{id:'ev2',t:'Évaluation 2 — Usage et activités',lead:'Critère 2 : le projet de vie qui justifie la catégorie.',show:x=>x.f,F:[
+['premAcq','Première acquisition de VPH ?','radio',YN],['renCum','Renouvellement ou cumul de VPH ?','radio',YN],
+['vphPoss','VPH possédé : catégorie, date d\'achat ou de location, modèle','text',null,(x,v)=>v.renCum==='Oui',null,1],
+['projet','Description du projet d\'acquisition (pourquoi ce fauteuil, pour faire quoi)','area',null,null,null,1],
+['activ','Activités avec le fauteuil','checks',['Vie quotidienne','Travail','Loisirs','Sport']],
+['tpsUtil','Temps d\'utilisation actuel ou prévu (par jour ou par semaine)','text'],
+['depl','Types de déplacements','checks',['Intérieur','Extérieur','Tout-terrain']],
+['sport','FRMS : pratique sportive confirmée (discipline, club, licence, fréquence)','area',null,x=>x.c==='FRMS',null,1]]},
+{id:'ev3',t:'Évaluation 3 — Facteurs environnementaux',lead:'Critère 3 : logement, entourage, transports.',show:x=>x.f,F:[
+['lieu','Lieu de vie','radio',['Appartement','Maison','Établissement médico-social (dont EHPAD)']],
+['lieuTxt','Description du lieu de vie (étage, surface, salle de bains)','area',null,null,null,1],
+['esc','Présence d\'escaliers','radio',YN],['asc','Présence d\'un ascenseur','radio',YN],['cotes','Terrains accidentés, côtes dans le quartier','radio',YN],
+['portes','Largeur de la porte la plus étroite (cm)','number',null,null,'Complément MEDITEC, utile pour le choix du modèle.'],
+['envH','Environnement humain','radio',['Personne seule','En couple','En famille']],['aidants','Auxiliaires de vie ou aidants familiaux','radio',YN],
+['pro','Activité professionnelle','radio',YN],['proDepl','Se déplace sur le lieu de travail','radio',YN,(x,v)=>v.pro==='Oui'],
+['vehic','Conduite d\'un véhicule motorisé','radio',['Non','Par l\'usager','Par un tiers']],['tc','Utilise les transports en commun','checks',['Bus','Train','Métro','Tram','Aucun']]]},
+{id:'ev4',t:'Évaluation 4 — Situation de santé',lead:'Critère 4. Rubrique médicale : renseignée par le prescripteur, retirée à la facturation (page 3).',show:x=>x.f,F:[
+['patho','Pathologie, anamnèse','area',null,null,'À compléter par le prescripteur.',1],['evol','Caractère évolutif','radio',YN],
+['resp','Problématique respiratoire','radio',YN],['santeTxt','Comorbidités et précisions médicales','area',null,null,'À compléter par le prescripteur.',1],
+['synth','Synthèse de la demande (la catégorie découle de quels besoins ?)','area',null,null,null,1]]},
+{id:'mes',t:'Prise de mesures',lead:'Obligatoire avec la fiche d\'évaluation. Patient assis sur une surface plane et dure, dos droit, cuisses à l\'horizontale, pieds à plat. Mesures en cm.',show:x=>x.f,F:[
+['mBassin','A — Largeur du bassin','number'],['mProf','B — Longueur des cuisses (fesse – creux poplité)','number'],
+['mJambe','C — Hauteur creux poplité – pied (sol)','number'],['mPied','D — Longueur du pied','number'],
+['mDos','E — Hauteur omoplate / siège','number'],['mEpH','F — Hauteur épaule / siège','number'],
+['mTete','H — Hauteur tête (sommet du crâne) / siège','number'],['mOcc','N — Hauteur occiput / siège','number'],
+['mCoude','I — Hauteur coude à 90° / siège','number'],['mBuste','J — Largeur du buste','number'],
+['mProfB','K — Profondeur du buste','number'],['mBras','L — Longueur du bras (coude – bout des doigts)','number'],
+['mNotes','Remarques (attelles, corset, déformations, chaussures, mesures prises sur quel support)','area',null,null,null,1]]},
+{id:'pre',t:'Préconisation — Caractéristiques du fauteuil',lead:'Fiche de préconisation, partie I : la catégorie et la configuration retenues.',show:x=>x.f,F:[
+['classe','Classe','radio',['A','B','C'],x=>['FRE','FREP'].includes(x.c)],['classeS','Classe','radio',['A+','B','C'],x=>x.c==='SCO'],
+['propul','Mode de propulsion','radio',['Manuelle par l\'usager','Poussé par un tiers','Électrique','Mixte']],['chassis','Châssis','radio',['Pliant','Fixe (rigide)']],
+['dossier','Dossier (type, inclinaison, réglage)','text'],['siege','Siège (largeur × profondeur, coussin)','text'],
+['accoud','Accoudoirs','text'],['rpied','Repose-pieds / repose-jambes','text'],
+['roues','Roues (diamètre, bandage ou pneumatique, flasques)','text'],
+['cond','Système de conduite (type de commande, protection de main)','text',null,x=>x.elec]]},
+{id:'adj',t:'Préconisation — Adjonctions et options',lead:'Partie II : ne cocher que ce qui figurera au devis. Un écart devis / préconisation entraîne un rejet.',show:x=>x.f,F:[
+['pap','Produits d\'aide à la posture (PAP)','checks',['Dossier – cervico-céphalique (forfait A)','Dossier – thoraco-lombaire (forfait A)','Membres sup. – épaule (forfait A)','Membres sup. – poignet (forfait A)','Membres inf. – genou (forfait B)','Siège – base de positionnement (forfait B)','Siège – bassin (forfait B)','Siège – hanches (forfait B)'],null,null,1],
+['adjM','Adjonctions LPP — fauteuil manuel','checks',['Double main courante','Levier latéral','Levier de basculement','Kit de propulsion électrique (utilisateur)','Kit de propulsion électrique (accompagnant)','Appui-tête réglable','Tablette complète','Supplément bariatrique','Roues DREEFT (freinage intégré)','Roues SKEED (freinage intégré)'],x=>x.man],
+['adjE','Adjonctions LPP — électrique / scooter','checks',['Appui-tête réglable','Repose-jambe électrique','Tablette complète','Supplément bariatrique','Boîtier de commande personnalisé','Élévation électrique (lift)'],x=>x.elec],
+['adjP','Adjonctions LPP — poussette','checks',['Harnais 4 points ou plus','Appui-tête réglable','Tablette complète'],x=>x.c==='POU_MRE'],
+['oxy','Support d\'oxygénothérapie ou de ventilation','radio',YN],
+['devis','Options sur devis (hors nomenclature)','table',null,null,'Pour chaque option : description et besoin de compensation non couvert par la nomenclature. Le prescripteur certifie qu\'aucune adjonction existante ne couvre ce besoin.',1]]},
+{id:'ess',t:'Essais',lead:'Essai comparatif puis essai en conditions réelles. Le compte rendu sert au certificat.',show:x=>x.comp||x.cert,F:[
+['mod4','Modèles présentés (au moins 4)','text',null,x=>x.comp,null,1],['mod2','Modèles essayés (au moins 2) : dates et lieu','text',null,x=>x.comp,null,1],
+['choix','Modèle retenu et caractéristiques essentielles','text',null,null,null,1],
+['dLiv','Date de livraison pour l\'essai','date',null,x=>x.cert],['dur','Durée de l\'essai en conditions réelles (jours)','number',null,x=>x.cert],
+['durMotif','Si moins de 7 jours : demande expresse et motif du patient (48 h minimum)','text',null,(x,v)=>x.cert&&v.dur!==''&&v.dur!==undefined&&+v.dur<7,null,1],
+['struct','Structure ayant réalisé l\'essai','text',null,x=>x.cert],['prat','Praticien responsable de l\'essai, autres membres présents','text',null,x=>x.cert],
+['reglage','Essai réalisé avec un réglage adapté à l\'usager','radio',YN,x=>x.cert],['envReel','Essai réalisé dans les conditions réelles d\'utilisation','radio',YN,x=>x.cert],['concluant','L\'assuré atteste que l\'essai est concluant','radio',YN,x=>x.cert],['tpsSuff','Durée nécessaire et suffisante','radio',YN,x=>x.cert],
+['crEssai','Compte rendu : apport du fauteuil pour le projet de vie','area',null,x=>x.cert,'Rédigé par le prescripteur ; vos observations l\'aident.',1]]},
+{id:'cer',t:'Certificat de validation d\'essai',lead:'Questions propres au certificat (sauf FMP et FMPR).',show:x=>x.cert,F:[
+['cEvol','L\'affection est-elle évolutive ?','radio',YN],['cScoFre','Scooter et pathologie évolutive : un fauteuil électrique est-il envisagé dans l\'année ?','radio',YN,(x,v)=>x.c==='SCO'&&v.cEvol==='Oui'],
+['cPath','Pathologies associées limitant ou contre-indiquant la propulsion (lesquelles)','text',null,null,null,1],
+['cAid','Dispositif pour tierce personne : l\'aidant a les capacités physiques et cognitives','radio',YN],
+['cContr','Contraintes environnementales justifiant un dispositif électrique (lesquelles)','text',null,x=>x.elec||x.man,null,1],
+['cCompat','Ces contraintes sont compatibles avec l\'utilisation','radio',YN,x=>x.elec],
+['cTiers','Propulsion par l\'accompagnant impossible (intermittente ou définitive)','radio',YN],
+['cRech','Stockage et recharge possibles sur le lieu de vie','radio',YN,x=>x.elec||x.man],['cTrajets','Longs trajets nécessaires au projet de vie','radio',YN,x=>x.elec||x.man],
+['cKit','Kit de propulsion : compatible avec le fauteuil manuel qui le portera','radio',YN,(x,v)=>(v.adjM||[]).some(a=>/Kit/.test(a))],
+['cAdapt','Adaptations particulières (type d\'assise, type de commande)','text',null,null,null,1],
+['vAutres','Verticalisation : autres dispositifs possédés (lesquels)','text',null,x=>x.vert],
+['vMode','Mode de verticalisation','checks',['Manuel','Électrique','Seul','Par tierce personne'],x=>x.vert],
+['vInd','Verticalisation électrique : indications (contre-indications écartées)','text',null,x=>x.vert,null,1],
+['att1','Le prescripteur atteste : véhicule adapté au handicap et à l\'environnement','radio',YN],
+['att2','Capacités cognitives et perceptives suffisantes pour maîtriser la conduite ou la verticalisation','radio',YN,x=>x.elec||x.vert],
+['att3','Capacités de l\'aidant suffisantes (franchissement d\'escalier, propulsion électrique d\'un manuel)','radio',YN]]}
+];
+
+/* ---------- Aide par question : quoi demander + phrases types ---------- */
+const H={
+dateOuv:{q:'Date du premier contact pour ce dossier (appel, ordonnance reçue ou visite). Elle sert à suivre les délais.'},
+salarie:{q:'Prénom et nom du salarié qui fait le recueil avec le patient : c\'est lui que le prescripteur appellera s\'il a une question.'},
+presNom:{q:'Nom du médecin, de l\'ergothérapeute ou du binôme qui signera les fiches. Demandez au patient qui le suit (médecin traitant, MPR, centre de rééducation). Pour les fauteuils électriques, multi-position, verticalisateurs et sport, il faut un binôme déclaré : consultez la cartographie des prescripteurs.',ex:['Médecin traitant du patient','Service MPR de l\'hôpital','Binôme du centre de rééducation','Prescripteur à trouver (cartographie des binômes)']},
+presQual:{q:'Vérifiez que cette qualité est autorisée pour la catégorie (voir « Qui peut prescrire » en haut). Un FRM peut être prescrit par tout médecin ; un FRMA, FRMC ou FRMP demande un MPR, un médecin DU appareillage ou formé, ou un ergothérapeute ; un électrique demande un binôme.'},
+presRpps:{q:'Numéro RPPS (11 chiffres, sur l\'ordonnance) ou ADELI, plus téléphone et e-mail du cabinet pour envoyer la trame.'},
+equipe:{q:'Le second membre du binôme : si le premier est médecin (MPR ou DU appareillage), il faut un ergothérapeute ou un kinésithérapeute ayant une pratique des VPH, et inversement.',ex:['Ergothérapeute du même centre','Kinésithérapeute libéral du binôme déclaré']},
+indep:{q:'Demandez au prescripteur s\'il travaille pour un fabricant, un distributeur ou un prestataire (salarié ou consultant). Si oui, ses fiches seront refusées : il faut un autre prescripteur.'},
+ancFact:{q:'Pour un renouvellement à l\'identique : modèle exact, référence et date de la facture précédente. Joignez une copie de la facture.',ex:['Même modèle, facture du ','Version ultérieure du même modèle, facture du ']},
+aNom:{q:'Nom de naissance, puis nom d\'usage s\'il est différent, exactement comme sur la carte Vitale.'},
+aPrenom:{q:'Premier prénom, comme sur la carte Vitale.'},
+aNir:{q:'Les 13 chiffres et la clé de la carte Vitale ou de l\'attestation de droits de l\'assuré (l\'ouvrant droit, pas forcément le patient).'},
+aNaiss:{q:'Date de naissance de l\'assuré. L\'âge se calcule tout seul.'},
+aAdr:{q:'Adresse de livraison et de vie habituelle, avec étage, code et interphone si utile.'},
+aTel:{q:'Le numéro où joindre le patient ou l\'aidant pour l\'essai et la livraison.'},
+aMail:{q:'Facultatif, utile pour envoyer devis et documents à signer.'},
+bDiff:{q:'Oui si le patient est l\'ayant droit d\'un autre assuré (enfant, conjoint sans droits propres).'},
+bNom:{q:'Nom et prénom du patient qui utilisera le fauteuil.'},
+bNaiss:{q:'Date de naissance du patient (moins de 18 ans pour une poussette POU_MRE).'},
+lat:{q:'Demandez de quelle main il écrit ou mange. Important pour placer la manette d\'un fauteuil électrique ou un levier.'},
+mainAv:{q:'Main dominante avant le handicap : après un AVC, la main dominante peut être paralysée et la commande devra être placée de l\'autre côté.'},
+poids:{q:'Poids actuel déclaré ou pesé. Au-delà de la charge maximale du modèle, il faut un supplément bariatrique.'},
+taille:{q:'Taille en cm (déclarée si le patient ne tient pas debout).'},
+capPhy:{q:'Cochez ce que le patient fait vraiment aujourd\'hui, sans aide humaine. Faites-le montrer si possible (quelques pas, un transfert lit-fauteuil, rouler sur 10 m).'},
+capPhyTxt:{q:'Ce qui limite les déplacements : distance de marche, aide technique utilisée, fatigue, douleurs, chutes, essoufflement, force des bras.',ex:['Marche environ 10 m avec un déambulateur, puis doit s\'asseoir.','Ne marche plus depuis ','Transferts avec l\'aide d\'une tierce personne.','Fatigue importante en fin de journée.','Douleurs d\'épaule limitant la propulsion manuelle.','Chutes répétées ces derniers mois.','Force des bras insuffisante pour se propulser à l\'extérieur.']},
+capCog:{q:'Le patient peut-il conduire son fauteuil sans danger : comprendre les consignes, faire attention, réagir à temps ? Répondez Oui si rien ne pose problème ; sinon le prescripteur l\'évaluera pendant l\'essai.'},
+capCogTxt:{q:'Vision (lunettes, côté moins bien vu), attention, compréhension des consignes, orientation, conscience du danger, audition, tremblements. Notez ce que vous observez ; si vous ne savez pas, écrivez « à évaluer par le prescripteur ».',ex:['Porte des lunettes, voit bien les obstacles.','Comprend et retient les consignes.','Aucun trouble de l\'attention signalé.','Ne voit pas bien ce qui est à sa gauche (signalé par la famille).','Se fatigue au bout de 15 minutes.','A besoin qu\'on lui répète les consignes.','Sans objet : c\'est l\'aidant qui conduit.','Non observé, à évaluer par le prescripteur pendant l\'essai.']},
+comorb:{q:'Les autres problèmes de santé qui jouent sur le choix du fauteuil (propulsion, assise, conduite). Reprenez ce que le patient a coché dans le questionnaire ou indiqué, en précisant « déclaré par le patient » ; le prescripteur confirme et complète. Demandez aussi : hospitalisation dans les 12 derniers mois ? traitement qui fatigue ou endort ?',ex:['Déclaré par le patient :','Problème cardiaque (insuffisance cardiaque, angine de poitrine, infarctus).','Essoufflement à l\'effort.','Maladie respiratoire, oxygène ou appareil respiratoire.','Arthrose ou douleurs des épaules, coudes ou mains.','Ostéoporose ou fracture récente.','Déformation de la colonne (scoliose, cyphose).','Amputation ','Faiblesse musculaire, maladie neuromusculaire.','Séquelles d\'AVC avec hémiplégie à droite.','Séquelles d\'AVC avec hémiplégie à gauche.','Maladie de Parkinson, tremblements.','Sclérose en plaques.','Épilepsie.','Troubles de la mémoire.','Vertiges, troubles de l\'équilibre.','Escarre actuelle ou antécédent d\'escarre.','Peau fragile, perte de sensibilité aux fesses ou aux jambes.','Incontinence.','Diabète.','Surpoids important.','Troubles de la vue (cataracte, glaucome, DMLA).','Douleurs chroniques ','Œdèmes des jambes, besoin de les surélever.','Hospitalisation dans les 12 derniers mois pour ','Traitement entraînant fatigue ou somnolence.','Aucune comorbidité déclarée.','À compléter par le prescripteur.']},
+premAcq:{q:'Oui si le patient n\'a jamais eu de fauteuil roulant à lui (acheté). Une location passée ne compte pas comme acquisition.'},
+renCum:{q:'Oui s\'il possède déjà un fauteuil (même d\'une autre catégorie). Un cumul (garder l\'ancien en plus du nouveau) est contrôlé par le service médical : il faut le justifier.'},
+vphPoss:{q:'Catégorie, marque et modèle, date d\'achat ou de location, et pourquoi il ne convient plus.',ex:['Fauteuil manuel acheté en , usé et plus adapté.','Fauteuil en location courte durée depuis ','Cumul demandé : manuel pour la voiture, électrique pour l\'extérieur.']},
+projet:{q:'Pourquoi ce fauteuil et pour faire quoi : comment il se déplace aujourd\'hui, ce qu\'il veut pouvoir faire (seul ou poussé), où, combien de temps, et ce qui justifie cette catégorie plutôt qu\'une plus simple. Donnez des chiffres (distances, heures, fréquence).',ex:['Se déplace aujourd\'hui avec un déambulateur sur quelques mètres.','Besoin d\'un fauteuil pour les sorties (médecin, kiné, courses), poussé par un aidant.','Veut rester autonome pour aller seul(e) à la pharmacie et au marché (environ 800 m).','Ne peut plus se propulser en fauteuil manuel : faiblesse des bras.','Reste assis(e) plus de 6 heures par jour : besoin de changer de position.','Utilisateur expérimenté, autonome pour ses transferts et le chargement en voiture.','L\'ancien fauteuil est usé et ne correspond plus à ses besoins.']},
+activ:{q:'Cochez tout ce qu\'il fera avec le fauteuil. Cela doit coller avec le projet décrit au-dessus.'},
+tpsUtil:{q:'Temps passé dans le fauteuil, par jour ou par semaine. Plus il est long, plus le confort et le positionnement comptent.',ex:['Toute la journée (plus de 8 h par jour).','4 à 6 h par jour.','2 à 3 sorties par semaine.','Uniquement pour les rendez-vous médicaux.']},
+depl:{q:'Intérieur = logement ; extérieur = trottoirs, magasins ; tout-terrain = chemins, herbe, gravier.'},
+sport:{q:'Discipline, club, numéro de licence, niveau, fréquence des entraînements et compétitions. La pratique doit être confirmée et non professionnelle.',ex:['Pratique le basket fauteuil en club, licence n° , 2 entraînements par semaine.','Compétitions régionales.']},
+lieu:{q:'Où vit le patient la plupart du temps.'},
+lieuTxt:{q:'Étage, surface, pièces à atteindre en fauteuil (chambre, salle de bains, toilettes), seuils, tapis, espace pour tourner, endroit où ranger le fauteuil.',ex:['Appartement au rez-de-chaussée, de plain-pied.','Appartement au  étage avec ascenseur.','Maison sur deux niveaux, chambre à l\'étage.','Salle de bains étroite, fauteuil impossible à faire entrer.','Seuils de porte de 2 cm.','Place pour ranger et recharger le fauteuil dans l\'entrée.']},
+esc:{q:'Escaliers à l\'intérieur ou pour entrer dans le logement (même 2 ou 3 marches).'},
+asc:{q:'Ascenseur dans l\'immeuble : notez s\'il est assez grand pour le fauteuil.'},
+cotes:{q:'Côtes, pavés, trottoirs abîmés ou chemins autour du domicile, sur les trajets habituels.'},
+portes:{q:'Mesurez la porte la plus étroite qu\'il faudra franchir (souvent salle de bains ou toilettes), largeur de passage utile en cm. Le fauteuil doit être plus étroit d\'au moins 5 cm.'},
+envH:{q:'Avec qui vit le patient.'},
+aidants:{q:'Oui si une aide à domicile, une infirmière ou un proche aide au quotidien (notez qui et quand dans la description du lieu de vie).'},
+pro:{q:'Le patient travaille-t-il (même à temps partiel) ?'},
+proDepl:{q:'Doit-il se déplacer sur son lieu de travail ou pour s\'y rendre en fauteuil ?'},
+vehic:{q:'Le fauteuil sera-t-il transporté en voiture ? Si oui, il faudra un modèle pliable ou démontable, ou un véhicule adapté.'},
+tc:{q:'Transports utilisés avec le fauteuil (accessibilité, poids et taille du fauteuil comptent).'},
+patho:{q:'Rubrique médicale : notez seulement le motif indiqué sur l\'ordonnance ou donné par le patient ; le prescripteur la complète. Cette partie est retirée à la facturation.',ex:['Selon l\'ordonnance : ','Indiqué par le patient : ','À compléter par le prescripteur.']},
+evol:{q:'L\'état va-t-il s\'aggraver avec le temps (maladie évolutive) ? Cela peut justifier une location longue durée ou un fauteuil plus évolutif. À confirmer par le prescripteur.'},
+resp:{q:'Essoufflement, oxygène ou ventilation : cela peut demander un support d\'oxygène ou un dossier inclinable.'},
+santeTxt:{q:'À compléter par le prescripteur. Vous pouvez noter ce que le patient a dit (traitements lourds, hospitalisations récentes).',ex:['À compléter par le prescripteur.','Hospitalisation récente : ']},
+synth:{q:'Deux ou trois phrases qui relient les besoins à la catégorie : « Compte tenu de…, le patient a besoin de… ». C\'est la phrase que la CPAM lira en premier.',ex:['Compte tenu de l\'incapacité à marcher plus de quelques mètres et du projet de sorties régulières, un fauteuil modulaire standard est nécessaire.','Compte tenu de l\'impossibilité de se propulser et du projet de déplacements autonomes à l\'extérieur, un fauteuil électrique est nécessaire.','Compte tenu de la position assise prolongée et du besoin de changer de position, un fauteuil multi-position est nécessaire.']},
+mBassin:{q:'A — Patient assis, au point le plus large des hanches ou des cuisses (vêtements habituels, poches vides). Sert à la largeur d\'assise : repère courant, A + 2 cm environ.'},
+mProf:{q:'B — Patient assis bien au fond, de l\'arrière des fesses au creux du genou. Sert à la profondeur d\'assise : repère courant, B moins 3 à 5 cm, pour ne pas comprimer l\'arrière du genou.'},
+mJambe:{q:'C — Du creux du genou à la plante du pied, avec les chaussures habituelles. Sert à la hauteur d\'assise et au réglage des repose-pieds (garder au moins 5 cm entre palette et sol).'},
+mPied:{q:'D — Du talon au bout des orteils, chaussure portée. Sert au choix et au réglage des palettes.'},
+mDos:{q:'E — De l\'assise au bas (pointe) de l\'omoplate. Sert à la hauteur du dossier pour un utilisateur qui se propulse : le dossier s\'arrête en général sous l\'omoplate pour laisser les bras libres.'},
+mEpH:{q:'F — De l\'assise au sommet de l\'épaule. Sert à la hauteur d\'un dossier haut et aux supports de tronc ou harnais.'},
+mTete:{q:'H — De l\'assise au sommet du crâne. Sert pour un dossier très haut, un fauteuil multi-position ou inclinable, et le passage sous les portes de véhicule.'},
+mOcc:{q:'N — De l\'assise à l\'arrière de la tête (bosse de l\'occiput). Sert à placer l\'appui-tête.'},
+mCoude:{q:'I — De l\'assise au dessous du coude, bras le long du corps, coude plié à 90°. Sert à la hauteur des accoudoirs (repère courant : I + 2 à 3 cm) et de la manette d\'un fauteuil électrique.'},
+mBuste:{q:'J — Largeur du tronc sous les aisselles. Sert à la largeur du dossier et à l\'écartement des cales latérales de tronc.'},
+mProfB:{q:'K — Du dos à la poitrine (ou au ventre), au niveau le plus épais. Sert à placer les cales de tronc, une tablette ou un harnais.'},
+mBras:{q:'L — Du coude au bout des doigts, avant-bras posé. Sert à la longueur des accoudoirs et à la position de la manette ou de la tablette.'},
+mNotes:{q:'Tout ce qui change le choix : attelles, corset, amputation, déformations, plâtre, poches, sonde.',ex:['Porte un corset.','Attelle à la jambe ','Amputation ','Bascule du bassin vers ','Mesures prises sur un fauteuil existant.']},
+classe:{q:'Classe du fauteuil électrique selon l\'usage : à choisir avec le prescripteur selon les déplacements décrits (intérieur, intérieur et extérieur, extérieur et longues distances).'},
+classeS:{q:'Classe du scooter : à choisir avec le prescripteur selon les distances et le terrain décrits.'},
+propul:{q:'Qui fait avancer le fauteuil : le patient lui-même, un aidant, un moteur, ou les deux (manuel avec kit électrique).'},
+chassis:{q:'Pliant : se range et se transporte facilement. Fixe (rigide) : plus léger et maniable, pour utilisateurs actifs.'},
+dossier:{q:'Type de dossier (fixe, inclinable, réglable en tension), hauteur.',ex:['Dossier fixe standard.','Dossier inclinable.','Dossier réglable en tension.','Dossier haut avec appui-tête.']},
+siege:{q:'Largeur × profondeur d\'assise (à partir des mesures) et type de coussin.',ex:['Assise 42 × 42 cm.','Coussin de confort.','Coussin de prévention des escarres.']},
+accoud:{q:'Accoudoirs fixes, escamotables ou amovibles (indispensables si transferts latéraux), réglables en hauteur.',ex:['Accoudoirs escamotables pour transferts latéraux.','Accoudoirs réglables en hauteur.']},
+rpied:{q:'Repose-pieds fixes, escamotables, amovibles, palette unique ; repose-jambes réglables en angle si jambe tendue.',ex:['Repose-pieds escamotables et amovibles.','Repose-jambe réglable en angle à droite.','Palette unique.']},
+roues:{q:'Diamètre, bandage plein (sans crevaison) ou pneumatique (plus confortable dehors), flasques de protection des mains.',ex:['Roues arrière 24 pouces à démontage rapide.','Bandages pleins.','Pneumatiques pour l\'extérieur.','Roues de transit pour passages étroits.']},
+cond:{q:'Type de commande (joystick standard, mini-joystick, commande au menton, à la tête, commande accompagnant), côté, protection de main.',ex:['Joystick standard à droite.','Joystick à gauche.','Commande double : utilisateur et accompagnant.','Mini-joystick.']},
+pap:{q:'Aides à la posture (cales, appuis, base de positionnement). Ne cochez que ce que le prescripteur demande et qui figurera au devis.'},
+adjM:{q:'Les roues DREEFT et SKEED (freinage intégré) sont inscrites en nom de marque. Ne cochez que ce qui est justifié par les besoins décrits et qui figurera au devis : toute adjonction du devis doit apparaître ici.'},
+adjE:{q:'Ne cochez que ce qui est justifié et qui figurera au devis. Exemples : repose-jambe électrique si jambes à surélever, lift si besoin d\'atteindre des hauteurs.'},
+adjP:{q:'Harnais 4 points ou plus pour le maintien de l\'enfant.'},
+oxy:{q:'Oui si le patient a de l\'oxygène ou une ventilation qui doit suivre le fauteuil.'},
+devis:{q:'Seulement ce qui n\'existe pas dans la nomenclature. Pour chaque ligne : ce qu\'est l\'option et quel besoin elle couvre. Délai de réponse de la CPAM : 2 mois.'},
+mod4:{q:'Marque et modèle des 4 fauteuils conformes à la catégorie que vous avez présentés (catalogue ou magasin).'},
+mod2:{q:'Les 2 modèles (au moins) réellement essayés, avec date et lieu (magasin ou domicile).',ex:['Essai au magasin le ','Essai au domicile le ']},
+choix:{q:'Modèle retenu par le patient et ses réglages principaux (largeur, profondeur, options).'},
+dLiv:{q:'Date de livraison du fauteuil choisi pour l\'essai en conditions réelles : l\'essai de 7 jours compte à partir de là.'},
+dur:{q:'Nombre de jours d\'essai à domicile : au moins 7. Moins de 7 jours (48 h minimum) seulement à la demande écrite du patient.'},
+durMotif:{q:'Motif donné par le patient pour raccourcir l\'essai, à faire écrire et signer par lui.',ex:['À la demande du patient, qui se dit satisfait du fauteuil après 48 h d\'utilisation.']},
+struct:{q:'Où l\'essai a été supervisé : cabinet, centre de rééducation, domicile.'},
+prat:{q:'Nom et qualité du praticien responsable de l\'essai, et des autres personnes présentes (dont le salarié MEDITEC).'},
+reglage:{q:'Le fauteuil essayé était-il réglé pour le patient (largeur, profondeur, hauteur, repose-pieds, commande) ? Question du certificat d\'essai.'},
+concluant:{q:'Le patient (ou son représentant) confirme que l\'essai est concluant. Il signe ensuite le certificat d\'essai.'},
+envReel:{q:'Oui si le patient a utilisé le fauteuil chez lui et sur ses trajets habituels.'},
+tpsSuff:{q:'Oui si l\'essai a permis de vérifier tous les usages prévus (intérieur, extérieur, transferts, voiture).'},
+crEssai:{q:'Ce que l\'essai a montré : le patient fait-il ce qu\'il voulait faire avec ce fauteuil ? Réglages ajustés, difficultés, avis du patient et de l\'aidant. Le prescripteur rédige, vos observations l\'aident.',ex:['Le patient se déplace seul dans tout son logement.','Trajet jusqu\'à la pharmacie réalisé sans difficulté.','Transferts lit-fauteuil réalisés en sécurité.','Réglage de la profondeur d\'assise ajusté pendant l\'essai.','Le patient et son aidant sont satisfaits du modèle.','Difficulté pour passer la porte de la salle de bains.']},
+cEvol:{q:'Même question que dans l\'évaluation : maladie qui s\'aggrave avec le temps ? Réponse donnée par le prescripteur.'},
+cScoFre:{q:'Pour un scooter demandé avec une maladie évolutive : un fauteuil électrique sera-t-il probablement nécessaire dans l\'année ? Si oui, le prescripteur peut préférer directement le fauteuil électrique.'},
+cPath:{q:'Autres problèmes qui empêchent de se propulser seul (épaules, cœur, respiration, douleurs).',ex:['Arthrose des épaules.','Essoufflement à l\'effort.','Aucune.']},
+cAid:{q:'Si c\'est un aidant qui pousse ou conduit : a-t-il la force et la compréhension nécessaires ?'},
+cContr:{q:'Ce qui, dans l\'environnement, oblige à un moteur : distances, côtes, terrain.',ex:['Côtes importantes autour du domicile.','Commerces à plus de 500 m.','Trottoirs en mauvais état.','Aucune contrainte particulière.']},
+cCompat:{q:'Le logement et les trajets permettent-ils d\'utiliser ce fauteuil (place, portes, accès) ?'},
+cTiers:{q:'Oui si l\'aidant ne peut pas pousser le fauteuil (âge, santé, poids du patient), de façon intermittente ou définitive.'},
+cRech:{q:'Y a-t-il un endroit à l\'abri et une prise pour ranger et recharger le fauteuil ?'},
+cTrajets:{q:'Le projet de vie demande-t-il de longs trajets (en ville ou à la campagne) ?'},
+cKit:{q:'Le kit de propulsion électrique est-il compatible avec le fauteuil manuel qui le recevra (vérifier auprès du fabricant) ?'},
+cAdapt:{q:'Adaptations spéciales : assise moulée, commande adaptée, etc.',ex:['Assise standard.','Commande au menton.','Coussin spécifique.','Aucune.']},
+vAutres:{q:'Le patient a-t-il déjà un verticalisateur ou un appareil de station debout ?',ex:['Aucun.','Possède un verticalisateur statique.']},
+vMode:{q:'Comment se fait la mise debout : manuelle ou électrique, seul ou avec une tierce personne.'},
+vInd:{q:'Pourquoi une verticalisation électrique (rempli par le prescripteur après avoir écarté les contre-indications).',ex:['À compléter par le prescripteur.']},
+att1:{q:'Attestation signée par le prescripteur à la fin de l\'essai.'},
+att2:{q:'Attestation du prescripteur : le patient maîtrise la conduite ou la verticalisation en sécurité.'},
+att3:{q:'Attestation du prescripteur sur les capacités de l\'aidant (franchissement d\'escalier, kit accompagnant).'}
+};
+
+/* ---------- Check-list avant envoi ---------- */
+function checks(){const x=ctx(),r=[];
+ r.push('Prescription lisible, datée, signée, avec la catégorie exacte ('+x.c+') et la modalité');
+ if(x.ren)r.push('Ancienne facture jointe ; même modèle (ou version ultérieure), adjonctions toujours inscrites');
+ if(x.f){r.push('Fiche d\'évaluation : version officielle en vigueur, 4 critères remplis, mesures jointes');
+  r.push('Fiche d\'évaluation et de préconisation signées par le '+x.k.sig+' (pas par MEDITEC)');
+  r.push('Attestation d\'indépendance du prescripteur cochée');
+  r.push('Catégorie cochée sur la préconisation = catégorie de la prescription = catégorie du devis');}
+ if(x.comp)r.push('Essai comparatif tracé : 4 modèles présentés, 2 essayés');
+ if(x.cert)r.push('Certificat de validation d\'essai daté après au moins 7 jours d\'essai (ou motif écrit si 48 h)');
+ if(x.apt)r.push('Aptitude à la conduite attestée');
+ if(x.cert)r.push('Prescription définitive datée après l\'essai');
+ r.push('Chaque adjonction du devis figure dans la préconisation (et inversement)');
+ if(x.dapOn)r.push('DAP envoyée avec toutes les pièces ; date d\'envoi notée pour le délai de 15 jours');
+ if(x.f)r.push('Pour la facturation : fiche d\'évaluation transmise sans la page 3');
+ if(!x.ren&&x.m!=='LCD')r.push('Lettre d\'engagement à la réutilisation signée');
+ return r;}
+
+/* ---------- Rendu ---------- */
+function field(f,x){const[id,l,ty,o,cond,h,wide]=f;const v=S.v;if(cond&&!cond(x,v))return'';
+ const val=v[id]??'';let inp='';const nm='q_'+id;
+ if(ty==='text')inp=`<input type="text" id="${nm}" data-k="${id}" value="${esc(o==='auto'?ageTxt():val)}" ${o==='auto'?'readonly':''}>`;
+ else if(ty==='number')inp=`<input type="number" inputmode="decimal" id="${nm}" data-k="${id}" value="${esc(val)}">`;
+ else if(ty==='date')inp=`<input type="date" id="${nm}" data-k="${id}" min="1900-01-01" max="2099-12-31" value="${esc(val)}">`;
+ else if(ty==='area')inp=`<textarea id="${nm}" data-k="${id}">${esc(val)}</textarea>`;
+ else if(ty==='radio')inp=`<div class="opts" role="radiogroup">${o.map((a,i)=>`<label><input type="radio" name="${nm}" id="${nm}_${i}" data-k="${id}" value="${esc(a)}" ${val===a?'checked':''}>${esc(a)}</label>`).join('')}</div>`;
+ else if(ty==='checks'){const arr=Array.isArray(val)?val:[];inp=`<div class="opts">${o.map((a,i)=>`<label><input type="checkbox" id="${nm}_${i}" data-k="${id}" data-m="1" value="${esc(a)}" ${arr.includes(a)?'checked':''}>${esc(a)}</label>`).join('')}</div>`;}
+ else if(ty==='table'){const rows=Array.isArray(val)&&val.length?val:[{d:'',j:''}];inp=`<div class="scroll"><table class="t"><thead><tr><th style="width:40%">Option / adjonction</th><th>Justification du besoin</th><th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td><input id="${nm}_d${i}" data-t="${id}" data-i="${i}" data-c="d" value="${esc(r.d)}" aria-label="Option ${i+1}"></td><td><input id="${nm}_j${i}" data-t="${id}" data-i="${i}" data-c="j" value="${esc(r.j)}" aria-label="Justification ${i+1}"></td><td><button type="button" data-del="${id}" data-i="${i}" aria-label="Supprimer la ligne">×</button></td></tr>`).join('')}</tbody></table></div><button type="button" data-add="${id}" style="margin-top:8px;align-self:flex-start">Ajouter une ligne</button>`;}
+ const lid=(ty==='radio'||ty==='checks'||ty==='table')?'':`for="${nm}"`;
+ const hh=H[id];const ins=hh&&hh.ex&&/text|area/.test(ty)&&o!=='auto';
+ const aide=hh?`<div class="aide" role="note"><b>Que répondre ?</b><p>${esc(hh.q)}</p>${hh.ex?`<b>${ins?'Phrases types (cliquer pour insérer)':'Exemples'}</b><div class="sgs">${hh.ex.map(e=>ins?`<button type="button" class="sg" data-ins="${id}">${esc(e)}</button>`:`<span class="sg">${esc(e)}</span>`).join('')}</div>`:''}</div>`:'';
+ return`<div class="f${wide||ty==='checks'?' wide':''}${hh?' ha':''}"><label class="l" ${lid}>${esc(l)}${hh?'<span class="qi" aria-hidden="true">?</span>':''}</label>${h?`<span class="h">${esc(h)}</span>`:''}${inp}${aide}</div>`;}
+
+function ageTxt(){const d=S.v.bDiff==='Oui'?S.v.bNaiss:S.v.aNaiss;if(!d)return'';const b=new Date(d+'T00:00'),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return isNaN(a)?'':a+' ans';}
+
+function filled(f,x){const[id,,ty,o,cond]=f;if(cond&&!cond(x,S.v))return null;if(o==='auto')return null;const v=S.v[id];if(ty==='table')return Array.isArray(v)&&v.some(r=>r.d)?1:0;return(Array.isArray(v)?v.length:(v!==undefined&&v!==''))?1:0;}
+
+function render(){const x=ctx();
+ $('reqT').textContent='Pièces exigées — '+x.c+', '+MODS[x.m].toLowerCase();
+ $('docs').innerHTML=pieces().map(p=>`<li class="${p.y?'y':'n'}"><span class="tag">${p.y?'Requis':'Non'}</span><div><b>${esc(p.t)}</b><span>${esc(p.d)}</span></div></li>`).join('');
+ $('side').innerHTML=`<h3>Qui peut prescrire et signer</h3><p>${esc(x.k.p)}.</p><h3>Accord préalable</h3><p>${esc(x.k.dap)}.</p>${x.f?`<h3>Signataire des fiches</h3><p>Le ${esc(x.k.sig)}, jamais le distributeur.</p>`:''}`;
+ const al=[];
+ if(x.c==='FRM'&&x.m==='LCD')al.push('FRM en location courte durée : ameli range le FRM parmi les catégories qui exigent les fiches d\'évaluation et de préconisation. Une ordonnance seule est un motif de rejet fréquent ; si le besoin est simple et court, vérifiez avec le prescripteur si un FMP suffit.');
+ if(x.f)al.push('Depuis le 1er décembre 2026, l\'ancienne nomenclature ne s\'applique plus : tout dossier sans fiche d\'évaluation pour une catégorie concernée est renvoyé.');
+ if(x.m==='OPTION')al.push('Option d\'achat après 6 mois de location : nouvelle prescription obligatoire.');
+ if(x.c==='POU_MRE')al.push('Réservé aux enfants de moins de 18 ans ayant un besoin de maintien et de positionnement.');
+ if(x.ren)al.push('Renouvellement à l\'identique : ni essai, ni fiche d\'évaluation, ni préconisation. La DAP reste requise pour les catégories concernées.');
+ $('alert').innerHTML=al.map(esc).join('<br><br>');$('alert').hidden=!al.length;
+ const vis=SEC.filter(s=>s.show(x));
+ const ck=checks();
+ tabs();
+ $('form').innerHTML=vis.map(s=>`<section class="sec" id="${s.id}"><h2>${esc(s.t)}</h2><p class="lead">${esc(s.lead)}</p><div class="grid">${s.F.map(f=>field(f,x)).join('')}</div></section>`).join('')+
+ `<section class="sec" id="off"><h2>Formulaires officiels pré-remplis</h2><p class="lead">Les formulaires du ministère, en Word, avec la même mise en page, remplis avec les réponses ci-dessus (en bleu). Le prescripteur relit, complète la partie médicale, date et signe.</p><div class="bar" style="margin-top:0">${x.f?'<button type="button" class="p" data-off="eval">Fiche d\'évaluation des besoins</button><button type="button" class="p" data-off="preco">Fiche de préconisation</button>':''}${x.cert?'<button type="button" class="p" data-off="cert">Certificat d\'essai</button>':''}</div>${!x.f&&!x.cert?'<p>Aucun formulaire officiel pour cette catégorie ou cette modalité.</p>':''}</section>`+`<section class="sec" id="chk"><h2>Check-list avant envoi à la CPAM</h2><p class="lead">À cocher au moment de constituer la DAP ou la facturation.</p><div class="prog"><i id="pg"></i></div><ul class="chk">${ck.map((c,i)=>`<li><label><input type="checkbox" id="ck_${i}" data-ck="${esc(c)}" ${(S.v._chk||[]).includes(c)?'checked':''}><span>${esc(c)}</span></label></li>`).join('')}</ul></section>`;
+ const n=ck.filter(c=>(S.v._chk||[]).includes(c)).length;$('pg').style.width=(100*n/ck.length)+'%';
+ snap();}
+
+function tabs(){const x=ctx(),ck=checks();$('tabs').innerHTML=SEC.filter(s=>s.show(x)).map(s=>{const st=s.F.map(f=>filled(f,x)).filter(z=>z!==null);return`<a href="#${s.id}">${esc(s.t.replace(/^Évaluation \d — /,'').replace(/^Préconisation — /,'Préco. '))}<span class="c">${st.filter(Boolean).length}/${st.length}</span></a>`}).join('')+`<a href="#off">Formulaires Word</a><a href="#chk">Avant envoi<span class="c">${ck.filter(c=>(S.v._chk||[]).includes(c)).length}/${ck.length}</span></a>`;}
+function recap(){const sh=p=>p===P_ALL?'Tout médecin ou ergo':p===P_COMP?'Prescripteur compétent (MPR, DU, ergo)':p===P_EQ?'Équipe pluridisciplinaire':p;
+ $('recap').innerHTML=Object.entries(CATS).map(([k,c])=>`<tr><td><b>${k}</b></td><td>${c.m.filter(m=>m!=='RENOUV').map(m=>({ACHAT:'Achat',LCD:'LCD',LLD:'LLD',OPTION:'Option d\'achat'})[m]).join(', ')}</td><td>${esc(sh(c.p))}</td><td>${c.f?'Oui':'Non'}</td><td>${['FMP','FMPR','POU_S','BASE'].includes(k)?'Non':(ELEC.includes(k)?'Oui + aptitude à la conduite':'Oui')}</td><td>${esc(c.dap)}</td></tr>`).join('');}
+function fillSelects(){recap();$('cat').innerHTML=Object.entries(CATS).map(([k,c])=>`<option value="${k}">${esc(c.l)}</option>`).join('');$('cat').value=S.cat;modSel();}
+function modSel(){const ms=CATS[S.cat].m;if(!ms.includes(S.mod))S.mod=ms[0];$('mod').innerHTML=ms.map(m=>`<option value="${m}">${esc(MODS[m])}</option>`).join('');$('mod').value=S.mod;}
+
+/* ---------- Événements ---------- */
+let rt;const later=()=>{clearTimeout(rt);rt=setTimeout(()=>{const y=scrollY,a=document.activeElement?.id;render();const e=a&&$(a);if(e)e.focus({preventScroll:true});scrollTo(0,y);},350);};
+$('cat').onchange=e=>{S.cat=e.target.value;modSel();render();};
+$('mod').onchange=e=>{S.mod=e.target.value;render();};
+$('nomPat').oninput=e=>{S.v._nom=e.target.value;snap();};
+$('form').addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.t){const a=S.v[t.dataset.t]=Array.isArray(S.v[t.dataset.t])?S.v[t.dataset.t]:[{d:'',j:''}];a[+t.dataset.i]=a[+t.dataset.i]||{d:'',j:''};a[+t.dataset.i][t.dataset.c]=t.value;snap();return;}
+ if(t.dataset.ck!==undefined){const a=new Set(S.v._chk||[]);t.checked?a.add(t.dataset.ck):a.delete(t.dataset.ck);S.v._chk=[...a];render();return;}
+ const k=t.dataset.k;if(!k)return;
+ if(t.dataset.m){const a=new Set(S.v[k]||[]);t.checked?a.add(t.value):a.delete(t.value);S.v[k]=[...a];}else S.v[k]=t.value;
+ if(t.type==='radio'||t.type==='checkbox')render();else{if(t.type==='date'){const a=$('q_age');if(a)a.value=ageTxt();}tabs();snap();}});
+$('form').addEventListener('change',e=>{if(e.target.dataset.k==='dur')later();});
+$('form').addEventListener('mousedown',e=>{if(e.target.closest('.sg'))e.preventDefault();});
+$('form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ins){const k=b.dataset.ins,el=$('q_'+k);if(!el)return;const cur=el.value.trim(),t=b.textContent;el.value=cur?cur+(el.tagName==='TEXTAREA'?'\n':' ')+t:t;S.v[k]=el.value;el.focus();el.setSelectionRange?.(el.value.length,el.value.length);tabs();snap();return;}
+ if(b.dataset.off){genOff(b.dataset.off);return;}
+ if(b.dataset.add){const a=Array.isArray(S.v[b.dataset.add])?S.v[b.dataset.add]:[{d:'',j:''}];a.push({d:'',j:''});S.v[b.dataset.add]=a;render();}
+ if(b.dataset.del){const a=S.v[b.dataset.del]||[];a.splice(+b.dataset.i,1);S.v[b.dataset.del]=a;render();}});
+
+const say=t=>{$('msg').textContent=t;};
+const fname=ext=>'VPH '+(S.v._nom||'patient').replace(/[^\p{L}\p{N} _.-]/gu,'').trim()+' '+S.cat+' '+new Date().toLocaleDateString('fr-CA')+ext;
+async function save(name,data,type){try{const d=await window.claude?.use?.('downloads');if(d){await d.save({filename:name,data});say('Fichier proposé : '+name);return;}}catch(e){say('Enregistrement annulé ou refusé.');return;}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();say('Fichier téléchargé : '+name);}catch(e){say('Téléchargement impossible dans cette vue.');}}
+$('bExport').onclick=()=>save(fname('.json'),JSON.stringify({app:'meditec-vph',version:1,cat:S.cat,mod:S.mod,v:S.v},null,1),'application/json');
+$('bImport').onclick=()=>$('fImport').click();
+$('fImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='meditec-vph')throw 0;S={cat:CATS[d.cat]?d.cat:'FRM',mod:d.mod,v:d.v||{}};$('cat').value=S.cat;modSel();$('nomPat').value=S.v._nom||'';render();say('Dossier ouvert : '+f.name);}catch(_){say('Ce fichier n\'est pas un dossier VPH MEDITEC.');}e.target.value='';};
+$('bReset').onclick=()=>{if($('bReset').dataset.c!=='1'){$('bReset').dataset.c='1';$('bReset').textContent='Confirmer : tout effacer';setTimeout(()=>{$('bReset').dataset.c='';$('bReset').textContent='Nouveau dossier';},4000);return;}
+ S={cat:S.cat,mod:S.mod,v:{}};$('nomPat').value='';$('bReset').dataset.c='';$('bReset').textContent='Nouveau dossier';render();say('Nouveau dossier.');};
+
+function synth(){const x=ctx(),v=S.v;const out=[];
+ const val=f=>{const[id,,ty,o]=f;if(o==='auto')return ageTxt();const z=v[id];if(ty==='table')return Array.isArray(z)?z.filter(r=>r.d).map(r=>r.d+' — '+r.j).join('<br>'):'';if(ty==='date'&&z)return esc(z.split('-').reverse().join('/'));return Array.isArray(z)?z.map(esc).join(' · '):esc(z??'');};
+ SEC.filter(s=>s.show(x)).forEach(s=>{const rows=s.F.filter(f=>!f[4]||f[4](x,v)).map(f=>`<tr><th>${esc(f[1])}</th><td>${val(f)||'<span class="v">……………………………</span>'}</td></tr>`).join('');out.push(`<h2>${esc(s.t)}</h2><table>${rows}</table>`);});
+ const pc=pieces().filter(p=>p.y).map(p=>`<li><b>${esc(p.t)}</b> — ${esc(p.d)}</li>`).join('');
+ return`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(fname(''))}</title><style>body{font:11pt/1.45 Arial,sans-serif;color:#111;max-width:800px;margin:20px auto;padding:0 16px}h1{font-size:18pt;margin:0}h2{font-size:12.5pt;background:#e7f4fc;padding:4px 8px;margin:18px 0 6px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}th{width:42%;font-weight:600;background:#fafafa}.v{color:#999}.n{font-size:9.5pt;color:#444;border:1px solid #ff7a1a;padding:6px 8px;margin:10px 0}@media print{h2{break-after:avoid}tr{break-inside:avoid}}</style></head><body><h1>Pré-recueil dossier fauteuil roulant — ${esc(x.c)}</h1><p>${esc(x.k.l)} · ${esc(MODS[x.m])}<br>Patient : <b>${esc(v._nom||'')}</b> · préparé par MEDITEC le ${new Date().toLocaleDateString('fr-FR')}</p><p class="n">Document préparatoire destiné au prescripteur. Il ne remplace pas les formulaires officiels, qui doivent être rédigés, datés et signés par le ${esc(x.k.sig||'prescripteur')}. Prescripteur habilité : ${esc(x.k.p)}.</p><h2>Pièces à réunir</h2><ul>${pc}</ul>${out.join('')}</body></html>`;}
+$('bSynth').onclick=async()=>{const h=synth();save(fname('.html'),h,'text/html');};
+
+
+/* ---------- Formulaires officiels pré-remplis (Word) ---------- */
+const frD=d=>d?d.split('-').reverse().join('/'):'';
+const telF=t=>{const d=String(t||'').replace(/\D/g,'');return d.length===10?d.replace(/(\d\d)(?=\d)/g,'$1 '):String(t||'');};
+const splitAdr=a=>{const m=String(a||'').match(/^(.*?)[,\s]+(\d{5})\s+(.+)$/);return m?[m[1].trim(),m[2]+' '+m[3].trim()]:[String(a||''),''];};
+const PAPS=['Dossier – cervico-céphalique (forfait A)','Dossier – thoraco-lombaire (forfait A)','Membres sup. – épaule (forfait A)','Membres sup. – poignet (forfait A)','Membres inf. – genou (forfait B)','Siège – base de positionnement (forfait B)','Siège – bassin (forfait B)','Siège – hanches (forfait B)'];
+const MES=[['A','mBassin'],['B','mProf'],['C','mJambe'],['D','mPied'],['E','mDos'],['F','mEpH'],['H','mTete'],['N','mOcc'],['I','mCoude'],['J','mBuste'],['K','mProfB'],['L','mBras']];
+function offVal(k){const v=S.v,a=x=>v[x]||'',L=x=>Array.isArray(v[x])?v[x]:[];const diff=v.bDiff==='Oui';const [rue,cp]=splitAdr(v.aAdr);
+ const dev=L('devis').filter(r=>r.d);
+ const map={benNom:diff?a('bNom'):a('aNom'),benPrenom:diff?'':a('aPrenom'),benAdr:rue,benCp:cp,benMail:a('aMail'),benTel:telF(v.aTel),
+ assNom:diff?a('aNom'):'',assPrenom:diff?a('aPrenom'):'',assAdr:diff?rue:'',assCp:diff?cp:'',assMail:diff?a('aMail'):'',assTel:diff?telF(v.aTel):'',
+ age:ageTxt(),lat:a('lat'),capPhy:[L('capPhy').join(' ; '),a('capPhyTxt')].filter(Boolean).join('\n'),comorb:a('comorb'),
+ morpho:[v.poids?v.poids+' kg':'',v.taille?v.taille+' cm':'',a('mainAv')].join('\n').replace(/^\n+$/,''),
+ vphPoss:a('vphPoss'),projet:a('projet')?'\n'+a('projet'):'',tpsUtil:a('tpsUtil'),lieuTxt:a('lieuTxt'),portes:v.portes?'porte la plus étroite : '+v.portes+' cm':'',
+ sante:[a('patho'),v.evol?'Caractère évolutif : '+v.evol:'',v.resp?'Problématique respiratoire : '+v.resp:'',a('santeTxt')].filter(Boolean).join('\n'),synth:a('synth'),
+ propul:a('propul'),chassis:a('chassis'),dossier:a('dossier'),rpied:a('rpied'),accoud:a('accoud'),siege:a('siege'),roues:a('roues'),cond:a('cond'),
+ taille:v.taille?v.taille+' cm':'',poids:v.poids?v.poids+' kg':'',
+ latMes:[a('lat'),MES.some(([,i])=>v[i])?'\nMesures (cm) : '+MES.filter(([,i])=>v[i]).map(([l,i])=>l+' '+v[i]).join(' · '):'',a('mNotes')?'\n'+a('mNotes'):''].join(''),
+ frmsD:'',frmsJ:'',
+ assNP:[a('aNom'),a('aPrenom')].join(' ').trim(),nir:a('aNir'),assNaiss:frD(v.aNaiss),assAdrFull:a('aAdr'),benNP:diff?a('bNom'):'',benNaiss:diff?frD(v.bNaiss):'',
+ catModele:[S.cat,a('choix')].filter(Boolean).join(' – '),dLiv:frD(v.dLiv),dur:v.dur?v.dur+' jours':'',durMotif:a('durMotif')};
+ PAPS.forEach((p,i)=>map['pap'+i]=L('pap').includes(p)?'Préconisé':'');
+ [0,1,2].forEach(i=>{map['devD'+i]=dev[i]?.d||'';map['devJ'+i]=dev[i]?.j||'';});
+ return map[k]??'';}
+function offChk(k){const v=S.v,L=x=>Array.isArray(v[x])?v[x]:[];let m;
+ if(m=k.match(/^cat=(.+)$/))return S.cat===m[1];
+ if(m=k.match(/^cls=([A-Z]+):(.+)$/))return S.cat===m[1]&&(m[1]==='SCO'?v.classeS:v.classe)===m[2];
+ if(k==='lieu=Etab')return /^Établissement/.test(v.lieu||'');
+ if(m=k.match(/^act:(.+)$/)){const a=L('activ');return m[1]==='vie'?a.includes('Vie quotidienne'):m[1]==='travail'?a.includes('Travail'):a.includes('Loisirs')||a.includes('Sport');}
+ if(m=k.match(/^depl:(.+)$/))return L('depl').includes(m[1]);
+ if(m=k.match(/^adj:(.+)$/))return [...L('adjM'),...L('adjE'),...L('adjP')].includes(m[1]);
+ if(k==='adjBariaM')return L('adjM').includes('Supplément bariatrique');
+ if(k==='adjBariaE')return L('adjE').includes('Supplément bariatrique');
+ if(k==='vehOui')return /usager|tiers/.test(v.vehic||'');if(k==='vehNon')return v.vehic==='Non';
+ if(k==='tcOui')return L('tc').some(t=>t!=='Aucun');if(k==='tcNon')return L('tc').length>0&&L('tc').every(t=>t==='Aucun');
+ if(k==='grpEq')return ['FRMS','FRMV','FRE','FREP','FREV','POU_MRE','CYC','SCO'].includes(S.cat);
+ if(k==='grpComp')return ['FRMC','FRMA','FRMP'].includes(S.cat);if(k==='grpFRM')return S.cat==='FRM';
+ if(k==='aDevis')return L('devis').some(r=>r.d);
+ if(m=k.match(/^([^=]+)=(.+)$/))return v[m[1]]===m[2];
+ return false;}
+const xmlEsc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const xmlTxt=t=>xmlEsc(t).split('\n').join('</w:t><w:br/><w:t xml:space="preserve">');
+function fillXml(x){return x.replace(/⟦(cb|ch|v|s)\|([^|⟧]*)\|([^|⟧]*)(?:\|([^|⟧]*))?⟧/g,(m0,t,k,a,b)=>{
+ if(t==='cb'||t==='ch')return offChk(k)?b:a;
+ const val=String(offVal(k)).replace(/^\n+|\n+$/g,'');
+ if(t==='s')return val?xmlTxt(' '+val):'';
+ return val?xmlTxt(val):xmlEsc(a.replace(/⋯/g,'…').replace(/∙/g,'.').replace(/‗/g,'_').replace(/¦/g,'|'));});}
+const OFFN={eval:'Fiche evaluation des besoins',preco:'Fiche de preconisation',cert:'Certificat essai conditions reelles'};
+async function genOff(k){try{
+ if(!window.JSZip||!window.MODELES_VPH){say('Les modèles ne sont pas encore chargés, réessayez dans un instant.');return;}
+ const M=window.MODELES_VPH[k],z=new JSZip();
+ for(const[p,b] of Object.entries(M)){if(p==='word/document.xml'){const x=new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)));z.file(p,fillXml(x));}else z.file(p,b,{base64:true});}
+ const blob=await z.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+ await save(fname('').replace(/^VPH /,OFFN[k]+' ')+'.docx',blob,'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+ }catch(e){say('Création du document impossible : '+(e&&e.message||e));}}
+
+/* ---------- État conservé lors d'une mise à jour ---------- */
+const snap=()=>{try{window.claude?.hot?.snapshot(()=>S);}catch(_){}};
+const start=d=>{if(d&&d.cat&&CATS[d.cat])S=d;fillSelects();$('nomPat').value=S.v._nom||'';render();};
+try{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});}catch(_){start({});}
+}
+</script>
+</body>
+</html>
